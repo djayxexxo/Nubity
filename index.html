@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="nubity-icono-192.png">
+<link rel="apple-touch-icon" href="nubity-icono-192.png">
+<meta name="theme-color" content="#8fd3f4">
+<title>Nubity</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;min-height:100vh}
+[hidden]{display:none!important}
+:root{--cielo:#8fd3f4;--cielo2:#d9f2fd;--blanco:#fff;--tinta:#173a5e;--azul:#2b6cb0;--rosa:#ffb3c1;--sol:#ffd54a;color-scheme:light}
+body{background:linear-gradient(var(--cielo),var(--cielo2)) fixed;color:var(--tinta);font-family:Fredoka,system-ui,sans-serif;font-size:18px}
+main{max-width:460px;margin:0 auto;padding:12px 16px 28px;display:flex;flex-direction:column;gap:8px;align-items:center}
+h1{margin:0;font-size:24px;font-weight:600}
+#cara{width:min(100%,440px,58vh);animation:flota 3.5s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-8px)}}
+#boca{transform-origin:100px 128px}
+.habla #boca{animation:habla .28s infinite alternate}
+@keyframes habla{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+@media (prefers-reduced-motion:reduce){#cara,.habla #boca{animation:none}}
+#globo{white-space:pre-line;background:var(--blanco);border-radius:24px;padding:6px 12px;width:100%;box-sizing:border-box;text-align:center;line-height:1.25;font-size:15px;max-height:64px;overflow-y:auto}
+button{font:600 17px Fredoka,system-ui,sans-serif;color:var(--tinta);background:var(--blanco);border:0;border-radius:20px;padding:12px 8px;box-shadow:0 4px 0 #6fb6db;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #6fb6db}
+button:focus-visible{outline:4px solid var(--azul)}
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.rejilla b{display:block;font-size:28px}
+#menu{gap:8px}
+#menu button{font-size:13px;padding:6px 4px;border-radius:14px}
+#menu b{font-size:19px}
+#opciones button{min-height:84px;font-size:16px}
+#opciones b{font-size:40px}
+#hablar,#empezar{background:var(--sol);box-shadow:0 4px 0 #d9a900;width:100%;font-size:22px;padding:16px}
+#hablar{width:auto;align-self:center;font-size:17px;padding:7px 24px}
+#estrellas:empty{display:none}
+#estrellas{font-size:16px;text-align:center;word-break:break-all}
+#dormir{display:none;stroke:#2b6cb0;stroke-width:6;fill:none;stroke-linecap:round}
+.dormido .ojos{display:none}.dormido #dormir{display:inline}
+#adulto{font-size:14px;width:100%;text-align:center}
+#adulto input{font:inherit;padding:6px 8px;border-radius:10px;border:1px solid #6fb6db;width:130px}
+#barra{display:flex;gap:10px;width:100%}
+#barra button{flex:1;font-size:24px;padding:10px}
+.jugando #cara{width:min(150px,40vw)}
+.jugando #menu{display:none}
+.jugando #globo{max-height:32vh;font-size:20px;padding:12px}
+.jugando #opciones button{min-height:110px}
+.jugando #opciones b{font-size:44px}
+.jugando #globo.lee{font-size:30px;font-weight:600;max-height:40vh;letter-spacing:1px}
+#menu .ancho{grid-column:1/-1}
+#opciones svg{width:72px;height:72px;display:block;margin:auto}
+#lienzo{grid-column:1/-1;width:min(100%,300px);aspect-ratio:1;justify-self:center;background:#fff;border-radius:24px;touch-action:none}
+#opciones .todo{grid-column:1/-1;min-height:0}
+#resumen{font-size:14px;text-align:left;margin:8px 0}
+.papel{position:fixed;top:-12px;width:10px;height:14px;pointer-events:none;z-index:20;animation:cae 1.6s ease-in forwards}
+@keyframes cae{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.papel{display:none}}
+.jugando #adulto{display:none}
+#empezar{background:none;box-shadow:none;padding:0;width:min(100%,320px,50vh)}
+#empezar svg{width:100%;display:block;overflow:visible;animation:tiembla 2s ease-in-out infinite;transform-origin:50% 90%}
+#empezar .tapa{transition:transform .7s ease-in,opacity .7s}
+#empezar.abre svg{animation:none}
+#empezar.abre .tapa{transform:translate(30px,-130px) rotate(28deg);opacity:0}
+@keyframes tiembla{0%,70%,100%{transform:rotate(0)}75%,85%{transform:rotate(-5deg)}80%,90%{transform:rotate(5deg)}}
+#cara.aparece{animation:sale .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sale{from{transform:translateY(90px) scale(.1)}}
+@media (prefers-reduced-motion:reduce){#empezar svg,#cara.aparece{animation:none}}
+.paleta{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#opciones .paleta button{min-height:48px;padding:4px;border:4px solid #fff}
+#opciones .paleta button[aria-pressed="true"]{border-color:#173a5e}
+#pizarra{grid-column:1/-1;width:100%;aspect-ratio:1;background:#fff;border-radius:24px;touch-action:none}
+.teclas{grid-column:1/-1;display:flex;gap:4px;height:170px}
+#opciones .teclas button{flex:1;min-width:0;min-height:0;padding:0;border-radius:10px}
+#opciones .teclas button.suena{filter:brightness(1.5);transform:translateY(4px)}
+#estudio{position:fixed;inset:0;z-index:15;background:#d9f2fd;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
+#estudio .fila{display:flex;gap:8px}
+#estudio .fila button{flex:1}
+#estudio .hoja{flex:1;min-height:0;position:relative}
+#pizarra{position:absolute;inset:0;width:100%;height:100%;background:#fff;border-radius:16px;touch-action:none}
+#estudio .colores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#estudio .colores button{height:44px;padding:0;border:4px solid #fff}
+#estudio .colores button[aria-pressed="true"]{border-color:#173a5e}
+#aviso{font-size:14px;text-align:center}
+#aviso:empty{display:none}
+#nota{font-size:14px;text-align:center;margin:0}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>Nubity</h1>
+<svg id="cara" style="display:none" viewBox="20 2 160 182" role="img" aria-label="Nubity, una nubecita redonda y amarilla">
+<path id="ac-capa" style="display:none" d="M52 112 L22 182 Q100 160 178 182 L148 112Z" fill="#8e3fc4"/>
+<g fill="#ffe066"><circle cx="100" cy="105" r="76"/><circle cx="66" cy="48" r="27"/><circle cx="106" cy="34" r="30"/><circle cx="142" cy="54" r="24"/></g>
+<path id="dormir" d="M62 94 Q73 104 84 94 M116 94 Q127 104 138 94"/><g class="ojos" fill="#2b6cb0"><ellipse cx="73" cy="92" rx="11" ry="14"/><ellipse cx="127" cy="92" rx="11" ry="14"/></g>
+<g class="ojos" fill="#fff"><circle cx="77" cy="87" r="4"/><circle cx="131" cy="87" r="4"/></g>
+<g fill="#ffb3c1"><ellipse cx="52" cy="120" rx="13" ry="8"/><ellipse cx="148" cy="120" rx="13" ry="8"/></g>
+<path id="boca" d="M78 122 Q100 128 122 122 Q116 148 100 148 Q84 148 78 122Z" fill="#173a5e"/>
+<g id="ac-mono" style="display:none"><path d="M100 165 L74 152 V178Z M100 165 L126 152 V178Z" fill="#e5484d"/><circle cx="100" cy="165" r="7" fill="#b4232a"/></g>
+<g id="ac-lentes" style="display:none" fill="none" stroke="#173a5e" stroke-width="5"><circle cx="73" cy="92" r="21"/><circle cx="127" cy="92" r="21"/><path d="M94 90 Q100 84 106 90"/></g>
+<g id="ac-gorro" style="display:none"><path d="M66 36 Q100 -14 134 36Z" fill="#2eaa4a"/><rect x="62" y="32" width="76" height="12" rx="6" fill="#1d7c34"/></g>
+<g id="ac-medalla" style="display:none"><path d="M140 140 L150 162 L162 140Z" fill="#1e6fe0"/><circle cx="151" cy="166" r="13" fill="#f5a300" stroke="#a86b00" stroke-width="3"/></g>
+<g id="ac-corona" style="display:none"><path d="M68 40 L72 8 L87 26 L100 4 L113 26 L128 8 L132 40Z" fill="#f5a300" stroke="#a86b00" stroke-width="3"/></g>
+<g id="ac-flor" style="display:none"><g fill="#ff7aa2"><circle cx="50" cy="44" r="8"/><circle cx="62" cy="52" r="8"/><circle cx="57" cy="66" r="8"/><circle cx="43" cy="66" r="8"/><circle cx="38" cy="52" r="8"/></g><circle cx="50" cy="56" r="7" fill="#fff"/></g>
+<g id="ac-bufanda" style="display:none" fill="#e5484d"><path d="M46 154 Q100 180 154 154 L150 169 Q100 193 50 169Z"/><rect x="120" y="165" width="17" height="19" rx="4"/></g>
+<g id="ac-globo" style="display:none"><path d="M164 52 Q154 84 172 116" fill="none" stroke="#173a5e" stroke-width="2"/><ellipse cx="164" cy="32" rx="15" ry="19" fill="#e53935"/></g>
+<g id="ac-audifonos" style="display:none"><path d="M28 100 Q28 22 100 22 Q172 22 172 100" fill="none" stroke="#173a5e" stroke-width="6"/><rect x="21" y="88" width="17" height="34" rx="8" fill="#1e6fe0"/><rect x="162" y="88" width="17" height="34" rx="8" fill="#1e6fe0"/></g>
+</svg>
+<div id="estrellas" aria-label="Estrellas ganadas"></div>
+<div id="globo" aria-live="polite">¡Hay una sorpresa! Toca la caja 🎁</div>
+<button id="empezar" aria-label="Abrir la caja sorpresa"><svg viewBox="0 0 200 190" aria-hidden="true">
+<rect x="30" y="80" width="140" height="100" rx="10" fill="#8e3fc4"/><rect x="88" y="80" width="24" height="100" fill="#ffd54a"/>
+<g fill="#fff" opacity=".8"><circle cx="55" cy="108" r="6"/><circle cx="68" cy="152" r="6"/><circle cx="142" cy="118" r="6"/><circle cx="132" cy="160" r="6"/></g>
+<g class="tapa"><rect x="20" y="58" width="160" height="30" rx="8" fill="#a855d6"/><rect x="88" y="58" width="24" height="30" fill="#ffd54a"/>
+<path d="M100 58 C60 10 40 52 100 58 C160 52 140 10 100 58Z" fill="none" stroke="#ffd54a" stroke-width="10" stroke-linejoin="round"/></g>
+</svg></button>
+<div id="juego" hidden style="width:100%;display:flex;flex-direction:column;gap:8px">
+<button id="hablar">🎤 Háblame</button>
+<div id="barra" hidden><button id="casa" aria-label="Volver al inicio">🏠</button><button id="otra" aria-label="Jugar otra vez">🔁</button></div>
+<div id="opciones" class="rejilla"></div>
+<div class="rejilla" id="menu">
+<button data-a="cuento"><b>📖</b>Cuento</button>
+<button data-a="adivina"><b>❓</b>Adivina</button>
+<button data-a="animal"><b>🐮</b>Animales</button>
+<button data-a="contar"><b>⭐</b>Contar</button>
+<button data-a="color"><b>🎨</b>Colores</button>
+<button data-a="chiste"><b>😄</b>Chiste</button>
+<button data-a="memorice"><b>🃏</b>Memorice</button>
+<button data-a="emocion"><b>💛</b>Emociones</button>
+<button data-a="moverse"><b>🤸</b>A moverse</button>
+<button data-a="leer"><b>🔤</b>Jugar con sonidos</button>
+<button data-a="figuras"><b>🔷</b>Figuras</button>
+<button data-a="trazar"><b>✍️</b>Letras</button>
+<button data-a="intruso"><b>🧩</b>¿Cuál no va?</button>
+<button data-a="dibujar"><b>🖍️</b>Dibujar</button>
+<button data-a="piano"><b>🎹</b>Piano</button>
+<button data-a="album" class="ancho"><b>🏅</b>Mis premios</button>
+</div>
+</div>
+<details id="adulto"><summary>Para el adulto</summary>
+<p><label for="apodo">Apodo del niño</label> <input id="apodo" maxlength="12" autocomplete="off"></p>
+<div id="resumen"></div><button id="borrar" type="button">Borrar resumen y premios</button></details>
+<p id="nota">Para jugar acompañado de un adulto. Nubity responde con frases preparadas. La voz que escucha el micrófono puede pasar por los servidores del navegador.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const azar=a=>a[Math.floor(Math.random()*a.length)];
+const mezcla=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+let esperado=null, turno=0, voz=null;
+
+function local(texto,fin){
+  if(!window.speechSynthesis){setTimeout(fin,1500);return}
+  const u=new SpeechSynthesisUtterance(texto);u.lang="es-MX";u.pitch=.6;u.rate=.95;
+  const es=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  const hombre=v=>/(^|[^e])male|hombre|jorge|juan|diego|carlos|raul|pablo|alvaro/i.test(v.name);
+  const mx=es.filter(v=>/MX|US|419/i.test(v.lang));
+  const h=mx.find(hombre)||es.find(hombre)||mx[0]||es[0];
+  if(h)u.voice=h;
+  u.onend=u.onerror=fin;
+  const n=turno; setTimeout(()=>{if(n===turno)speechSynthesis.speak(u)},200); // Chrome se salta frases si habla justo después de cancelar
+}
+function decir(texto,despues){
+  const n=++turno;
+  if(esperado&&!esperado.pregunta) esperado.pregunta=texto; // se guarda para repetirla
+  $("globo").textContent=texto;
+  $("globo").classList[actual==="leer"&&texto.includes("\n")?"add":"remove"]("lee");
+  const limpio=texto.split("\n")[0].replace(/[\p{Extended_Pictographic}\uFE0F]/gu,"");
+  $("cara").classList.add("habla");
+  let hecho=false;
+  const desde=Date.now(), minimo=Math.max(3500,texto.length*80); // el mensaje queda visible aunque la voz falle
+  const fin=()=>{if(n!==turno)return;$("cara").classList.remove("habla");
+    if(despues&&!hecho){hecho=true;const k=actual;setTimeout(()=>{if(n===turno&&actual===k&&!durmiendo)despues()},Math.max(900,minimo-(Date.now()-desde)))}};
+  if(despues) setTimeout(fin,12000); // por si el navegador no avisa que terminó de hablar
+  window.speechSynthesis?.cancel();voz?.stop?.();
+  if(voz&&!window.speechSynthesis) voz.speak(limpio,{voice:"rounded",language:"es-MX",rate:.95}).then(fin,()=>{if(n===turno)local(limpio,fin)});
+  else local(limpio,fin);
+}
+const tonos={Rojo:"#e53935",Azul:"#1e6fe0",Verde:"#2eaa4a",Amarillo:"#ffd600",Morado:"#8e3fc4",Naranjo:"#fb8c00"};
+function opciones(lista,correcta,mensaje,fotos){
+  $("opciones").style.gridTemplateColumns="";
+  $("opciones").replaceChildren(...lista.map(o=>{
+    const b=document.createElement("button");b.onclick=()=>responder(o);
+    b.setAttribute("aria-label",o);
+    const foto=fotos?.find(x=>x[0]===o);
+    if(foto){const d=document.createElement("b");d.textContent=foto[1];d.style.fontSize="64px";b.append(d);return b}
+    if(tonos[o]) b.style.background=tonos[o];
+    else if(dibujos[o]){const d=document.createElement("b");d.textContent=dibujos[o];b.append(d,o)}
+    else{const d=document.createElement("b");d.textContent=o;b.append(d)}
+    return b}));
+  esperado=correcta?{lista,correcta,mensaje}:null;
+}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ ]/g," ");
+let estrellas=0, durmiendo=false;
+const consonantes=[["B","ballena","🐳"],["C","casa","🏠"],["D","dado","🎲"],["F","foca","🦭"],["G","gato","🐱"],["H","huevo","🥚"],["J","jirafa","🦒"],["K","koala","🐨"],["L","luna","🌙"],["M","mono","🐵"],
+["N","nube","☁️"],["P","pato","🦆"],["Q","queso","🧀"],["R","rana","🐸"],["S","sol","☀️"],["T","tomate","🍅"],["V","vaca","🐮"],["Y","yoyo","🪀"],["Z","zapato","👟"]];
+let toca=false;
+const premios=[["mono","El corbatín","🎀"],["lentes","Los lentes","👓"],["gorro","El gorro","🧢"],["medalla","La medalla","🏅"],["corona","La corona","👑"],
+["flor","La flor","🌸"],["bufanda","La bufanda","🧣"],["globo","El globo","🎈"],["audifonos","Los audífonos","🎧"],["capa","La capa","🦸"]];
+const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+estrellas=leer("estrellas",0);
+let resumen=leer("resumen",{}), audio=null;
+const nombres={adivina:"Adivinanzas",animal:"Animales",contar:"Contar y sumar",color:"Colores",leer:"Sonidos",figuras:"Figuras",intruso:"¿Cuál no va?",memorice:"Memorice",trazar:"Letras",piano:"Piano"};
+function mostrarResumen(){
+  const f=Object.entries(resumen).map(([k,v])=>`${nombres[k]||k}: ${v[0]} aciertos, ${v[1]} errores`);
+  $("resumen").replaceChildren(...(f.length?f:["Aún no hay juegos anotados."]).map(t=>{const d=document.createElement("div");d.textContent=t;return d}));
+}
+function anota(juego,bien){if(!nombres[juego])return;const r=resumen[juego]||[0,0];r[bien?0:1]++;resumen[juego]=r;guardar("resumen",resumen);mostrarResumen()}
+function nota(f){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+    o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.52)}catch(e){}
+}
+function ding(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    [660,880].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.12;
+      o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.26)})}catch(e){}
+}
+function confeti(){
+  for(let i=0;i<30;i++){const d=document.createElement("i");d.className="papel";d.style.left=Math.random()*100+"vw";
+    d.style.background=azar(["#e53935","#1e6fe0","#2eaa4a","#ffd600","#8e3fc4"]);d.style.animationDelay=Math.random()*.4+"s";
+    document.body.append(d);setTimeout(()=>d.remove(),2200)}
+}
+function acierto(juego){anota(juego,true);ding();confeti()}
+function vestir(){
+  const n=Math.min(premios.length,Math.floor(estrellas/5));
+  premios.forEach(([id],i)=>{$("ac-"+id).style.display=i<n&&!(id==="gorro"&&n>=5)&&!(id==="mono"&&n>=7)?"inline":"none"});
+  $("estrellas").textContent=estrellas?"⭐ "+estrellas:"";
+}
+function premio(){estrellas++;guardar("estrellas",estrellas);vestir();
+  if(estrellas%5===0&&estrellas<=premios.length*5){confeti();ding();$("estrellas").textContent="⭐ "+estrellas+"  ¡Premio nuevo! "+premios[estrellas/5-1][2]}}
+vestir();mostrarResumen();
+$("borrar").onclick=()=>{estrellas=0;resumen={};guardar("estrellas",0);guardar("resumen",{});vestir();mostrarResumen()};
+function responder(t){
+  if(!esperado||durmiendo)return;
+  premio();
+  if(norm(t).trim()===norm(esperado.correcta).trim()){const k=actual, mensaje=esperado.mensaje;acierto(k);opciones([]);const m=mensaje||azar(["¡Muy bien! ¡Lo lograste! 🎉","¡Eso es! ¡Qué buena respuesta! ⭐","¡Excelente! ¡Vamos con otra! 🌟"]);decir(m,k?()=>juegos[k]():null)}
+  else{anota(actual,false);decir("¡Buen intento! Probemos otra vez. "+esperado.pregunta)}
+}
+
+const cuentos=["Una gotita llamada Pili quería conocer el mar. Bajó por un cerro, saludó a una rana y siguió por el río. Al llegar, encontró miles de gotitas amigas. Fin.", "Un caracol llamado Tito creía que era muy lento. Por ir despacio, encontró una flor que nadie había visto, e invitó a todos a mirarla. Fin.", "Lola la luciérnaga tenía una luz chiquitita. Cuando sus amigas juntaron sus luces con la suya, iluminaron todo el jardín. Fin.", "Bruno el osito no sabía andar en bicicleta. Se tambaleó, probó otra vez y otra más. Un día avanzó solito y gritó de alegría. Fin.", "La semilla Nina dormía bajo la tierra. Llegó la lluvia, después el sol, y Nina asomó una hojita verde. ¡Qué grande era el mundo! Fin.", "Pepe el pingüino tenía frío. Sus amigos se juntaron bien cerquita, y entre todos hicieron un abrazo calentito. Fin.", "La tortuga Luna perdió su sombrero amarillo. Buscó en la playa y en las rocas. Un cangrejo amable lo había cuidado para devolvérselo. Fin.", "Coco el monito tenía una banana grande y su amiga no tenía nada. La partió en dos, y la merienda les supo mucho más rica. Fin.", "Rosa la abeja quería ayudar. Voló de flor en flor, y en primavera el campo se llenó de colores. Fin.", "Max, un pequeño robot, no sabía sonreír. Ayudó a regar las plantas, escuchó las gracias y se le encendió una sonrisa. Fin.", "La nube Sofi vio un huerto muy seco. Juntó agua, la dejó caer suavecito, y las zanahorias le dieron las gracias. Fin.", "Teo el gatito tenía miedo de subir al escalón. Su mamá lo acompañó, subieron juntos, y desde arriba vio una mariposa preciosa. Fin.", "Dani el dragoncito estornudaba burbujas en vez de fuego. Sus amigos jugaron a reventarlas y rieron toda la tarde. Fin.", "Mila la hormiga encontró una miga enorme. No podía sola, así que llamó a sus amigas y entre todas la llevaron a casa. Fin.", "El pececito Azul se perdió entre las algas. Preguntó con calma a una tortuga, y ella lo acompañó con su familia. Fin.", "Olivia plantó un porotito en un frasco. Lo regó cada mañana, hasta que un día apareció un tallo verde. Fin.", "La estrella Brillita era tímida. Una noche se animó a brillar, y un niño la saludó desde su ventana. Fin.", "Rulo el perrito escondió su hueso y olvidó dónde. Olfateó el patio entero y lo encontró debajo de su propia cama. Fin.", "Una cometa roja quería tocar las nubes. Con la ayuda del viento subió alto, y luego volvió feliz a las manos de su dueña. Fin.", "Pancho el sapo cantaba muy desafinado. Practicó cada día, y la laguna entera terminó cantando con él. Fin.", "La vaca Margarita quería ver la nieve. Subió a la loma, sacó la lengua y atrapó un copo muy frío. Fin.", "Nico el castor construyó un puente de ramas para que los patitos cruzaran sin cansarse. Fin.", "La mariposa Vale antes era una oruga. Durmió en su casita, y al despertar tenía alas de colores. Fin.", "Un trencito pequeño no podía subir el cerro. Tomó aire, avanzó de a poquito y por fin llegó arriba. Fin.", "Lupe la lechuza no tenía sueño de noche, así que cuidó a sus amigos mientras ellos dormían. Fin.", "El elefante Beto tomó agua con su trompa y regó todas las flores sedientas del parque. Fin.", "Cami perdió un diente y se miró al espejo. Sonrió con su ventanita nueva y se sintió muy grande. Fin.", "El cangrejo Tuco caminaba de lado. Inventó un baile así, y toda la playa quiso aprenderlo. Fin.", "Una piedrita quería viajar. Un niño la guardó en su bolsillo y juntos conocieron la plaza. Fin.", "La oveja Copito se enredó en unas ramas. Llamó a la granjera, que la soltó con mucho cuidado. Fin.", "Juli ordenó sus juguetes y apareció el osito que buscaba hace días. ¡Qué buena sorpresa! Fin.", "El zorro Simón quería un amigo. Saludó primero, y el conejo le invitó a jugar. Fin.", "Una gota de pintura amarilla cayó sobre la azul, y juntas descubrieron el color verde. Fin.", "La ballena Olga cantaba tan suave que los peces bebés se dormían escuchándola. Fin.", "Tomás hizo un barquito de papel. Navegó en la fuente como un gran capitán de mentira. Fin.", "El pájaro Pipo aprendió a volar. Primero saltó, después aleteó, y al fin llegó a la rama alta. Fin.", "Una abuela tejió una bufanda larguísima, tan larga que abrigó a sus tres nietos juntos. Fin.", "El erizo Quique creía que nadie podía abrazarlo. Su amiga se puso un chaleco grueso y le dio un gran abrazo. Fin.", "La lluvia no paraba, así que Sami armó una carpa con sillas y mantas en el living. Fin.", "El caballito Trueno corrió muy rápido, pero esperó a su amigo lento para llegar juntos. Fin.", "Un robot jardinero confundió un sombrero con un macetero, y de él brotó una flor muy elegante. Fin.", "La jirafa Lila vio un globo atrapado en un árbol. Estiró su cuello y se lo devolvió a una niña. Fin.", "El panda Momo no quería probar la zanahoria. Dio un mordisco chiquito y descubrió que era dulce. Fin.", "Tres patitos encontraron un charco. Saltaron uno, dos y tres, y salpicaron hasta las nubes. Fin.", "La luna parecía seguir el auto de Emi. Ella la saludó durante todo el camino a casa. Fin.", "El dinosaurio Rex quería hornear un queque. Con ayuda de un adulto mezcló, esperó y lo compartió. Fin.", "Una ardilla guardó nueces y olvidó algunas. En primavera crecieron arbolitos nuevos. Fin.", "El pulpo Pato tenía ocho brazos y usó cada uno para ayudar a ordenar el fondo del mar. Fin.", "Lucas estaba nervioso el primer día. Prestó un lápiz a una niña y ya tenía una amiga. Fin.", "El sol estaba cansado, se tapó con una nube anaranjada y le dio las buenas noches al mundo. Fin."];
+const adivinanzas=[["Tengo trompa larga y orejas muy grandes.", "Elefante", "🐘"], ["Salgo de día y doy luz y calor.", "Sol", "☀️"], ["Salto en el agua y digo croac.", "Rana", "🐸"], ["Me abres cuando llueve para no mojarte.", "Paraguas", "☂️"], ["Digo miau y me gusta dormir.", "Gato", "🐱"], ["Muevo la cola y digo guau.", "Perro", "🐶"], ["Doy leche y digo muu.", "Vaca", "🐮"], ["Vivo en el agua y tengo aletas.", "Pez", "🐟"], ["Brillo en el cielo de noche y a veces parezco una uña.", "Luna", "🌙"], ["Voy en tu pie para caminar.", "Zapato", "👟"], ["Con ella tomas la sopa.", "Cuchara", "🥄"], ["Soy redonda y me puedes patear.", "Pelota", "⚽"], ["Soy amarillo por fuera y a los monos les encanto.", "Plátano", "🍌"], ["Tengo un cuello muy, muy largo.", "Jirafa", "🦒"], ["Llevo mi casa en la espalda y camino lento.", "Tortuga", "🐢"], ["Con él te lavas los dientes.", "Cepillo", "🪥"], ["Tengo hojas y tronco, y doy sombra.", "Árbol", "🌳"], ["Vuelo por el cielo llevando pasajeros.", "Avión", "✈️"], ["Tengo páginas llenas de historias.", "Libro", "📖"], ["Zumbo entre las flores y hago miel.", "Abeja", "🐝"], ["Llevo mi casita en la espalda y dejo un camino brillante.", "Caracol", "🐌"], ["Soy blanco y frío, me comes en un cono.", "Helado", "🍦"], ["Tengo ruedas y pedales, y me manejas con equilibrio.", "Bicicleta", "🚲"], ["Doy la hora con mis manitos.", "Reloj", "⏰"], ["Soy rojo por dentro, verde por fuera y tengo pepitas negras.", "Sandía", "🍉"], ["Soy naranja y a los conejos les gusto mucho.", "Zanahoria", "🥕"], ["Abro y cierro puertas y quepo en tu mano.", "Llave", "🔑"], ["Me inflas y floto; si me pinchas, hago pum.", "Globo", "🎈"], ["Te tapo en la noche para que no pases frío.", "Frazada", "🛌"], ["Caigo del cielo gota a gota.", "Lluvia", "🌧️"], ["Tengo siete colores y aparezco después de llover.", "Arcoíris", "🌈"], ["Soy blanco, salgo de la gallina y me puedes freír.", "Huevo", "🥚"], ["Me pones en la cabeza para taparte del sol.", "Gorro", "🧢"], ["Tengo cuatro patas y te sientas en mí.", "Silla", "🪑"], ["Me usas para pintar y dibujar en el papel.", "Lápiz", "✏️"], ["Soy un barco grande o chico y floto en el mar.", "Barco", "⛵"], ["Hago pío y nazco de un huevo.", "Pollito", "🐤"], ["Salto muy alto y llevo a mi bebé en una bolsa.", "Canguro", "🦘"], ["Soy blanco y negro y como bambú.", "Panda", "🐼"], ["Tengo rayas blancas y negras y galopo.", "Cebra", "🦓"], ["Soy el rey de la selva y tengo melena.", "León", "🦁"], ["Tengo ocho brazos y vivo en el mar.", "Pulpo", "🐙"], ["Soy un ave que no vuela, nada y vive en el hielo.", "Pingüino", "🐧"], ["Soy roja, chiquita, y tengo puntitos negros.", "Chinita", "🐞"], ["Soy verde por fuera y me usan para hacer jugo ácido.", "Limón", "🍋"], ["Soy rojita, dulce y llevo semillas por fuera.", "Frutilla", "🍓"], ["Sueno para avisar que alguien está en la puerta.", "Timbre", "🔔"], ["Me cepillan, me lavan y crezco en tu cabeza.", "Pelo", "💇"], ["Soy de goma y te protejo los pies en los charcos.", "Botas", "🥾"], ["Me golpeas con las manos y hago pum pum.", "Tambor", "🥁"]];
+const chistes=["¿Qué le dijo un fideo a otro? ¡Mi cuerpo me pide salsa!", "¿Qué le dijo el cero al ocho? ¡Qué lindo cinturón!", "¿Qué le dijo una pared a otra? ¡Nos vemos en la esquina!", "¿Qué hace un pez en el cine? ¡Nada, mira la película!", "¿Qué le dijo un zapato a otro? ¡Qué vida tan arrastrada llevamos!", "¿Qué le dijo la cuchara a la gelatina? ¡No tiembles, que no te haré cosquillas!", "¿Qué le dijo un semáforo a otro? ¡No me mires, que me estoy cambiando!", "¿Qué le dijo el mar a la playa? ¡Te mando una ola de cariño!", "¿Por qué el libro de sumas estaba preocupado? ¡Porque tenía muchos problemas!", "¿Qué le dijo un árbol a otro en otoño? ¡Me estoy quedando pelado!", "¿Qué hace una abeja en el gimnasio? ¡Zum-ba!", "¿Cuál es el animal más antiguo? La cebra, porque está en blanco y negro.", "¿Qué hace una vaca cuando tiembla? ¡Leche batida!", "¿Qué le dijo un pez a otro pez? ¡Nada!", "¿Qué le dijo una uva verde a una uva morada? ¡Respira, respira!", "¿Qué le dice una taza a otra? ¿Qué taza-ciendo?", "¿Qué le dijo un jardinero a otro? ¡Nos vemos cuando podamos!", "¿Por qué los pájaros vuelan al sur? ¡Porque caminando se demoran mucho!", "¿Qué le dijo una impresora a otra? ¿Esa hoja es tuya o es impresión mía?", "¿Cuál es el colmo de un jardinero? ¡Que lo dejen plantado!", "¿Cuál es el colmo de un electricista? ¡Que no le sigan la corriente!", "¿Cuál es el colmo de un panadero? ¡Tener un hijo que sea un pan de Dios!", "¿Qué le dijo un globo a otro? ¡Cuidado con el cactus!", "¿Qué le dijo el lápiz al sacapuntas? ¡Deja de darme vueltas!", "¿Qué le dijo la goma al lápiz? ¡Tranquilo, todos nos equivocamos!", "¿Qué le dijo un calcetín a otro? ¡Te busqué por toda la lavadora!", "¿Qué hace un perro con un taladro? ¡Ta-ladrando!", "¿Qué le dijo la escoba a la pala? ¡Somos un equipo barrendero!", "¿Por qué el gato se sentó en el computador? ¡Para vigilar el ratón!", "¿Qué le dijo un pato a otro pato? ¡Estamos empatados!", "¿Qué fruta es la más divertida? ¡La naranja, ja ja ja!", "¿Qué le dijo el pan al queso? ¡Juntos somos un gran sándwich!", "¿Cómo se saludan los pulpos? ¡Dándose la mano, la mano, la mano!", "¿Qué le dijo el sombrero al zapato? ¡Yo estoy arriba y tú andas por los suelos!", "¿Por qué la bicicleta no se para sola? ¡Porque está dos ruedas de cansada!", "¿Qué le dijo un botón a otro? ¡Ojalá no se nos vaya el ojal!", "¿Qué animal salta más alto que una casa? Casi todos, ¡porque las casas no saltan!", "¿Qué tiene dientes pero no come? ¡El peine, que solo se pasea por el pelo!", "¿Qué le dijo una nube a otra? ¡Me dieron ganas de llover!", "¿Qué le dijo el helado al sol? ¡No me mires así, que me derrito!", "¿Por qué el elefante no usa mochila? ¡Porque ya tiene trompa para cargar!", "¿Qué le dijo el reloj a otro reloj? ¡Dame un minuto!", "¿Qué le dijo el plato a la cuchara? ¡Me haces cosquillas!", "¿Cuál es la letra que se toma? ¡La T, con galletas!", "¿Cuál es la letra que nada en el mar? ¡Ninguna, las letras no llevan traje de baño!", "¿Qué le dijo un chanchito a otro? ¡Qué bien nos vemos embarrados!", "¿Qué le dijo la almohada a la cama? ¡Contigo sueño todas las noches!", "¿Qué le dijo la leche al cacao? ¡Juntos quedamos riquísimos!", "¿Qué le dijo una ventana a la puerta? ¡Tú sí que sabes entrar en ambiente!", "¿Por qué el pez no juega a la pelota? ¡Porque le tiene miedo a la red!"];
+const animales=[["Vaca", "🐮", "Muuu"], ["Perro", "🐶", "Guau guau"], ["Gato", "🐱", "Miau"], ["Pato", "🦆", "Cuac cuac"], ["Oveja", "🐑", "Beee"], ["Rana", "🐸", "Croac"], ["Cerdo", "🐷", "Oinc oinc"], ["Caballo", "🐴", "Hiii"], ["Gallo", "🐓", "Quiquiriquí"], ["Gallina", "🐔", "Cocorocó"], ["Pollito", "🐤", "Pío pío"], ["León", "🦁", "Grrr"], ["Lobo", "🐺", "Auuu"], ["Búho", "🦉", "Uh uh"], ["Abeja", "🐝", "Bzzz"], ["Serpiente", "🐍", "Sss"], ["Elefante", "🐘", "Prrruuu"], ["Mono", "🐵", "Uh uh ah ah"], ["Burro", "🫏", "Hi-ha"], ["Cabra", "🐐", "Meee"], ["Ratón", "🐭", "Iii iii"], ["Tigre", "🐯", "Grrrau"], ["Oso", "🐻", "Groaar"], ["Panda", "🐼", "Ñam ñam bambú"], ["Delfín", "🐬", "Iiik iiik"], ["Ballena", "🐳", "Uuuoooh"], ["Foca", "🦭", "Ork ork"], ["Pingüino", "🐧", "Honk honk"], ["Loro", "🦜", "Hola hola"], ["Paloma", "🕊️", "Cucurrucucú"], ["Águila", "🦅", "Kiii"], ["Pavo", "🦃", "Glu glu glu"], ["Cisne", "🦢", "Jonk"], ["Flamenco", "🦩", "Onk onk"], ["Grillo", "🦗", "Cri cri"], ["Mosquito", "🦟", "Iiiii"], ["Cocodrilo", "🐊", "Ñaca"], ["Tortuga", "🐢", "Mmm despacito"], ["Conejo", "🐰", "Snif snif"], ["Jirafa", "🦒", "Mmmm"], ["Cebra", "🦓", "Hiii ja"], ["Hipopótamo", "🦛", "Muooo"], ["Rinoceronte", "🦏", "Brrumf"], ["Camello", "🐫", "Mmmuaaa"], ["Ciervo", "🦌", "Broo"], ["Zorro", "🦊", "Yip yip"], ["Ardilla", "🐿️", "Chic chic"], ["Canguro", "🦘", "Boing boing"], ["Koala", "🐨", "Ñom ñom"], ["Pulpo", "🐙", "Blub blub"]];
+const dibujos=Object.fromEntries(adivinanzas.map(a=>[a[1],a[2]]));
+const palmas=[["Sol","☀️","sol"],["Pan","🍞","pan"],["Gato","🐱","ga to"],["Casa","🏠","ca sa"],["Luna","🌙","lu na"],["Pelota","⚽","pe lo ta"],
+["Zapato","👟","za pa to"],["Conejo","🐰","co ne jo"],["Tomate","🍅","to ma te"],["Flor","🌸","flor"],["Mariposa","🦋","ma ri po sa"],["Elefante","🐘","e le fan te"],["Chocolate","🍫","cho co la te"]];
+const rimas=[[["Gato","🐱"],["Pato","🦆"]],[["Rana","🐸"],["Campana","🔔"]],[["Ratón","🐭"],["Limón","🍋"]],[["Avión","✈️"],["Camión","🚚"]],
+[["Sol","☀️"],["Caracol","🐌"]],[["Abeja","🐝"],["Oveja","🐑"]],[["Bota","🥾"],["Pelota","⚽"]],[["Flor","🌸"],["Tambor","🥁"]]];
+const iniciales=[[["Oso","🐻"],["Ojo","👁️"]],[["Uva","🍇"],["Uña","💅"]],[["Avión","✈️"],["Abeja","🐝"]],[["Elefante","🐘"],["Estrella","⭐"]],
+[["Iglesia","⛪"],["Imán","🧲"]],[["Mano","✋"],["Mono","🐵"]],[["Pato","🦆"],["Pera","🍐"]],[["Luna","🌙"],["Lobo","🐺"]]];
+const colores=["Rojo","Azul","Verde","Amarillo","Morado","Naranjo"];
+
+const bolsas={}, ultimos={};
+const femeninos=["Vaca","Oveja","Rana","Gallina","Abeja","Serpiente","Cabra","Ballena","Foca","Paloma","Tortuga","Jirafa","Cebra","Ardilla"];
+const articulo=n=>femeninos.includes(n)?"la":"el";
+const suenan=["Vaca","Perro","Gato","Pato","Oveja","Rana","Cerdo","Gallo","Gallina","Pollito","Lobo","Mono","Cabra","Pavo","Grillo","Paloma"];
+const datos={León:"es el rey de la selva y ruge muy fuerte",Búho:"está despierto de noche",Abeja:"vuela entre las flores y hace miel",Serpiente:"se arrastra y no tiene patas",Caballo:"relincha y galopa muy rápido",Elefante:"tiene una trompa muy larga",Burro:"rebuzna y tiene orejas largas",Ratón:"es chiquitito y le gusta el queso",
+Tigre:"tiene rayas y ruge muy fuerte",Oso:"es grande y le gusta la miel",Panda:"come bambú",Delfín:"salta en el mar",Ballena:"es enorme y vive en el mar",Foca:"nada y aplaude con sus aletas",
+Pingüino:"camina balanceándose en el hielo",Loro:"puede repetir palabras",Águila:"vuela muy alto",Cisne:"tiene un cuello largo y elegante",Flamenco:"se para en una pata",Mosquito:"zumba y pica",
+Cocodrilo:"tiene una boca con muchos dientes",Tortuga:"camina despacito",Conejo:"salta y tiene orejas largas",Jirafa:"tiene el cuello muy largo",Cebra:"tiene rayas blancas y negras",
+Hipopótamo:"le encanta estar en el agua",Rinoceronte:"tiene un cuerno en la nariz",Camello:"camina por el desierto",Ciervo:"tiene cuernos como ramas",Zorro:"tiene una cola muy peluda",
+Ardilla:"guarda nueces",Canguro:"salta y lleva a su bebé en una bolsa",Koala:"duerme en los árboles",Pulpo:"tiene ocho brazos"};
+function frase([n,,sonido]){
+  const art=articulo(n)==="la"?"La":"El";
+  return art+" "+n.toLowerCase()+(suenan.includes(n)?" hace "+sonido+".":" "+(datos[n]||"es un animal muy lindo")+".");
+}
+function sacar(clave,lista){
+  let b=bolsas[clave];
+  if(!b||!b.length) b=bolsas[clave]=mezcla(lista);
+  let x=b.pop();
+  if(x===ultimos[clave]&&b.length){b.unshift(x);x=b.pop()}
+  return ultimos[clave]=x;
+}
+const movimientos=[
+ "¡Salta como una rana tres veces! 🐸","Estírate como un gato que despierta. 🐱","Camina como un pato. 🦆",
+ "Vuela como un pajarito moviendo los brazos. 🐦","Párate en un pie, como un flamenco. 🦩","Camina pesado como un elefante, con tu brazo de trompa. 🐘",
+ "Da saltitos como un conejo. 🐰","Camina despacito como una tortuga. 🐢","Ondula los brazos como un pulpo. 🐙",
+ "Haz de robot y camina tieso. 🤖","Sopla velas imaginarias tres veces. 🎂","Crece como un árbol y mueve tus ramas. 🌳",
+ "Hazte chiquitito como semilla y florece como una flor. 🌸","Maneja un auto imaginario y toca la bocina. 🚗","Sé un avión y planea con los brazos abiertos. ✈️",
+ "Toca tu nariz, tus orejas y tus rodillas. 👃","Aplaude cinco veces arriba de tu cabeza. 👏","Marcha como en un desfile. 🥁",
+ "Baila como si sonara tu música favorita. 💃","Quédate quieto como estatua y cuenta hasta cinco. 🗿","Haz círculos con los hombros, lento. 🔄",
+ "Alcanza las estrellas en puntas de pie. ⭐","Tócate la punta de los pies. 🦶","Haz como que nadas en el mar. 🐠",
+ "Pon cara de león y da un rugido suave. 🦁","Repta como un gusanito. 🐛","Haz como que lanzas y atrapas una pelota. ⚽",
+ "Da un abrazo grande a alguien de tu familia. 🤗","Respira hondo y sopla como el viento. 🌬️","Gira una vez despacito y saluda. 👋"];
+let paresNivel=4, descargas={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+
+const cerrarEstudio=()=>document.getElementById("estudio")?.remove();
+const figuras=[["Círculo",'<circle cx="50" cy="50" r="44"/>'],["Cuadrado",'<rect x="10" y="10" width="80" height="80"/>'],["Triángulo",'<path d="M50 8 L94 88 H6Z"/>'],
+["Rectángulo",'<rect x="3" y="26" width="94" height="48"/>'],["Rombo",'<path d="M50 4 L86 50 L50 96 L14 50Z"/>'],["Corazón",'<path d="M50 90 C4 58 0 30 18 16 C32 6 46 12 50 26 C54 12 68 6 82 16 C100 30 96 58 50 90Z"/>']];
+const grupos=[["animales",[["Perro","🐶"],["Gato","🐱"],["Vaca","🐮"],["León","🦁"],["Pato","🦆"],["Rana","🐸"]]],
+["frutas",[["Manzana","🍎"],["Plátano","🍌"],["Uva","🍇"],["Sandía","🍉"],["Pera","🍐"],["Frutilla","🍓"]]],
+["vehículos",[["Auto","🚗"],["Bus","🚌"],["Avión","✈️"],["Barco","⛵"],["Bicicleta","🚲"],["Camión","🚚"]]],
+["ropa",[["Polera","👕"],["Pantalón","👖"],["Zapato","👟"],["Vestido","👗"],["Gorro","🧢"],["Calcetín","🧦"]]]];
+const vocales=[["A","avión","✈️"],["E","elefante","🐘"],["I","iglesia","⛪"],["O","oso","🐻"],["U","uva","🍇"]];
+const juegos={
+ cuento(){opciones([]);decir(sacar("cuento",cuentos))},
+ adivina(){const [p,c]=sacar("adivina",adivinanzas);
+   const otras=mezcla(adivinanzas.map(a=>a[1]).filter(n=>n!==c)).slice(0,2);
+   opciones(mezcla([c,...otras]),c);decir(p+" ¿Qué es?")},
+ animal(nombre){
+   const pedido=animales.find(x=>norm(x[0])===nombre);
+   if(pedido){opciones([]);decir(pedido[1]+" "+frase(pedido));return}
+   const a=sacar("animal",animales);
+   const otras=mezcla(animales.filter(x=>x[0]!==a[0]&&x[1]!==a[1])).slice(0,2);
+   opciones(mezcla([a,...otras]).map(x=>x[0]),a[0],"¡Muy bien! "+frase(a),otras.concat([a]));
+   decir("¿Dónde está "+articulo(a[0])+" "+a[0].toLowerCase()+"?")},
+ contar(){
+   const al=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), e=n=>"⭐".repeat(n);
+   const tipo=sacar("cuenta",["contar","sumar","restar"]);
+   let r, pregunta, premio;
+   if(tipo==="sumar"){const a=al(1,4),b=al(1,4);r=a+b;
+     pregunta=`Junta las estrellas. ¿Cuánto es ${a} más ${b}?\n${e(a)} + ${e(b)}`;premio=`¡Muy bien! ${a} más ${b} son ${r}.`}
+   else if(tipo==="restar"){const a=al(3,8),b=al(1,a-2);r=a-b;
+     pregunta=`Hay ${a} estrellas y se ${b===1?"va":"van"} ${b}. ¿Cuántas quedan?\n${e(r)} ${"💨".repeat(b)}`;premio=`¡Muy bien! ${a} menos ${b} son ${r}.`}
+   else{r=al(2,8);pregunta="¿Cuántas estrellas hay?\n"+e(r);premio=""}
+   opciones(mezcla([r-1,r,r+1]).map(String),String(r),premio);
+   decir(pregunta)},
+ leer(){
+   const tipo=sacar("tipoLeer",["palmas","rimas","sonido"]);
+   const min=x=>x[0].toLowerCase();
+   if(tipo==="palmas"){
+     const [w,d,partes]=sacar("palmas",palmas), n=partes.split(" ").length;
+     opciones(["1","2","3","4"],String(n),`¡Muy bien! ${w} tiene ${n} ${n===1?"palmada":"palmadas"}.`);
+     decir(`Aplaude cada parte: ${partes.split(" ").join("... ")}. ¿Cuántas palmadas?\n${d} 👏`);
+     return;
+   }
+   const lista=tipo==="rimas"?rimas:iniciales;
+   const par=sacar(tipo,lista), [a,b]=par;
+   const otras=mezcla(lista.filter(x=>x!==par)).slice(0,2).map(x=>x[1]);
+   const fotos=mezcla([b,...otras]), nombres=fotos.map(x=>x[0]);
+   opciones(nombres,b[0],tipo==="rimas"?`¡Muy bien! ${a[0]} y ${min(b)} riman.`:`¡Muy bien! ${a[0]} y ${min(b)} empiezan con la letra ${a[0][0]}.`,fotos);
+   const pregunta=tipo==="rimas"?`¿Cuál suena parecido a ${min(a)}?`:`¿Cuál empieza igual que ${min(a)}?`;
+   decir(`${pregunta} Mira: ${nombres.join(", ").toLowerCase()}.\n${a[1]}`);
+ },
+ figuras(){
+   opciones([]);
+   const f=sacar("figura",figuras), otras=mezcla(figuras.filter(x=>x!==f)).slice(0,2), tres=mezcla([f,...otras]);
+   opciones(tres.map(x=>x[0]),f[0],`¡Muy bien! Ese es el ${f[0].toLowerCase()}.`);
+   [...$("opciones").children].forEach((b,i)=>{b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${azar(["#e53935","#1e6fe0","#2eaa4a","#8e3fc4","#fb8c00"])}">${tres[i][1]}</g></svg>`});
+   decir(`¿Dónde está el ${f[0].toLowerCase()}?`)},
+ intruso(){
+   const [g1,g2]=mezcla(grupos), tres=mezcla(g1[1]).slice(0,3), raro=azar(g2[1]), todos=mezcla([...tres,raro]);
+   opciones(todos.map(x=>x[0]),raro[0],`¡Muy bien! ${raro[0]} no va, porque los demás son ${g1[0]}.`,todos);
+   $("opciones").style.gridTemplateColumns="repeat(2,1fr)";
+   decir(`Mira: ${todos.map(x=>x[0].toLowerCase()).join(", ")}. ¿Cuál no va con los demás?`)},
+ trazar(){
+   opciones([]);
+   toca=!toca;
+   const [v,palabra,d]=toca?sacar("vocal",vocales):sacar("consonante",consonantes);
+   const c=document.createElement("canvas");c.id="lienzo";c.width=c.height=300;c.setAttribute("aria-label","Traza la letra "+v);
+   const otra=document.createElement("button");otra.className="todo";otra.textContent="🧽 Borrar";
+   $("opciones").replaceChildren(c,otra);
+   const x=c.getContext("2d");
+   const letra=(ctx,color)=>{ctx.fillStyle=color;ctx.font="600 250px Fredoka,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(v,150,160)};
+   const m=document.createElement("canvas");m.width=m.height=300;const mx=m.getContext("2d");
+   let puntos=[], abajo=false, listo=false, ant=null, mascara=[];
+   const limpiar=()=>{x.clearRect(0,0,300,300);letra(x,"#cfe3f3");puntos=[];mx.clearRect(0,0,300,300);letra(mx,"#000");
+     const px=mx.getImageData(0,0,300,300).data;mascara=[];
+     for(let j=0;j<300;j+=8)for(let i=0;i<300;i+=8)if(px[(j*300+i)*4+3]>128)mascara.push([i,j])};
+   const donde=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+   const pinta=p=>{x.strokeStyle="#1e6fe0";x.lineWidth=26;x.lineCap="round";x.beginPath();x.moveTo(...(ant||p));x.lineTo(p[0]+.1,p[1]);x.stroke();
+     const a=ant||p,n=Math.ceil(Math.hypot(p[0]-a[0],p[1]-a[1])/6)+1;
+     for(let k=1;k<=n;k++)puntos.push([a[0]+(p[0]-a[0])*k/n,a[1]+(p[1]-a[1])*k/n]);ant=p};
+   const revisar=()=>{if(listo||!puntos.length)return;
+     const cubierto=mascara.filter(([i,j])=>puntos.some(([a,b])=>Math.hypot(a-i,b-j)<20)).length/mascara.length;
+     const fuera=puntos.filter(([a,b])=>!mascara.some(([i,j])=>Math.hypot(a-i,b-j)<22)).length/puntos.length;
+     if(cubierto>.75&&fuera<.35){listo=true;acierto("trazar");premio();decir(`¡Muy bien! Pintaste la ${v}. ${palabra[0].toUpperCase()+palabra.slice(1)} comienza con ${v}.`,()=>juegos.trazar())}
+     else if(cubierto>.75){anota("trazar",false);decir(`¡Casi! Trata de pintar solo dentro de la ${v}. Toca borrar.`)}};
+   c.onpointerdown=e=>{if(durmiendo||listo)return;abajo=true;ant=null;c.setPointerCapture(e.pointerId);pinta(donde(e))};
+   c.onpointermove=e=>{if(abajo)pinta(donde(e))};
+   c.onpointerup=c.onpointercancel=()=>{abajo=false;revisar()};
+   otra.onclick=limpiar;
+   limpiar();
+   decir(`Esta es la ${v}. ${palabra[0].toUpperCase()+palabra.slice(1)} comienza con ${v}. Píntala con tu dedo.\n${d}`)},
+ dibujar(){
+   opciones([]);cerrarEstudio();
+   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
+   const estudio=el("div");estudio.id="estudio";
+   const arriba=el("div","fila"), hoja=el("div","hoja"), colores=el("div","colores"), aviso=el("div");aviso.id="aviso";
+   const volver=el("button","","⬅️ Volver"), borrar=el("button","","🧽 Borrar"), guardarJpg=el("button","","💾 Guardar");
+   arriba.append(volver,borrar,guardarJpg);
+   const c=el("canvas");c.id="pizarra";c.setAttribute("aria-label","Pizarra para dibujar");hoja.append(c);
+   estudio.append(arriba,hoja,aviso,colores);document.body.append(estudio);
+   const r=c.getBoundingClientRect(), k=Math.min(2,window.devicePixelRatio||1);
+   c.width=Math.round(r.width*k);c.height=Math.round(r.height*k);
+   const x=c.getContext("2d");let color="#173a5e",ant=null,dedo=null;
+   const limpiar=()=>{x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)};limpiar(); // el JPG necesita fondo blanco
+   [["Negro","#173a5e"],["Rojo","#e53935"],["Azul","#1e6fe0"],["Verde","#2eaa4a"],["Amarillo","#ffd600"],["Morado","#8e3fc4"],["Naranjo","#fb8c00"],["Rosado","#ff7aa2"]].forEach(([n,t],i)=>{
+     const b=el("button");b.style.background=t;b.setAttribute("aria-label",n);b.setAttribute("aria-pressed",i===0);
+     b.onclick=()=>{color=t;[...colores.children].forEach(o=>o.setAttribute("aria-pressed",o===b))};colores.append(b)});
+   const donde=e=>{const q=c.getBoundingClientRect();return [(e.clientX-q.left)*c.width/q.width,(e.clientY-q.top)*c.height/q.height]};
+   const pinta=p=>{x.strokeStyle=color;x.lineWidth=10*k;x.lineCap="round";x.beginPath();x.moveTo(...(ant||p));x.lineTo(p[0]+.1,p[1]);x.stroke();ant=p};
+   c.onpointerdown=e=>{if(durmiendo||dedo!==null)return;dedo=e.pointerId;c.setPointerCapture(dedo);ant=null;pinta(donde(e))};
+   c.onpointermove=e=>{if(e.pointerId===dedo)pinta(donde(e))};
+   c.onpointerup=c.onpointercancel=e=>{if(e.pointerId===dedo)dedo=null};
+   volver.onclick=()=>$("casa").click();
+   borrar.onclick=()=>{limpiar();aviso.textContent=""};
+   guardarJpg.onclick=()=>c.toBlob(async b=>{
+     if(!descargas){aviso.textContent="Aquí no se puede guardar. Saca una captura de pantalla.";return}
+     try{await descargas.save({filename:"dibujo-nubity.jpg",data:b});aviso.textContent="¡Dibujo guardado!"}
+     catch(e){aviso.textContent="No se guardó. Pide ayuda a un adulto."}
+   },"image/jpeg",.92);
+   decir("¡A dibujar! Elige un color y pinta con tu dedo.")},
+ piano(){
+   opciones([]);
+   const teclas=document.createElement("div");teclas.className="teclas";
+   const tonos8=["#e53935","#fb8c00","#ffd600","#2eaa4a","#00a6a6","#1e6fe0","#8e3fc4","#ff7aa2"];
+   const notas=[262,294,330,349,392,440,494,523];
+   let melodia=[], paso=0, sonando=false;
+   const n=turno+1; // si cambia de pantalla, la melodía deja de sonar
+   const tocar=i=>{nota(notas[i]);const b=teclas.children[i];b.classList.add("suena");setTimeout(()=>b.classList.remove("suena"),300)};
+   const escuchar=()=>{if(sonando||durmiendo)return;sonando=true;paso=0;
+     melodia.forEach((i,k)=>setTimeout(()=>{if(actual==="piano"&&teclas.isConnected&&!durmiendo)tocar(i);if(k===melodia.length-1)sonando=false},k*600))};
+   tonos8.forEach((t,i)=>{const b=document.createElement("button");b.style.background=t;b.setAttribute("aria-label","Tecla "+(i+1));
+     b.onclick=()=>{if(sonando||durmiendo)return;tocar(i);if(!melodia.length)return;
+       if(i!==melodia[paso]){paso=0;anota("piano",false);decir("¡Buen intento! Toca Escuchar y prueba otra vez.");return}
+       if(++paso===melodia.length){melodia=[];acierto("piano");premio();decir("¡Muy bien! Repetiste la melodía. Toca Melodía para otra.")}};
+     teclas.append(b)});
+   const reto=document.createElement("button"), oir=document.createElement("button");
+   reto.className=oir.className="todo";reto.textContent="🎵 Melodía nueva";oir.textContent="👂 Escuchar otra vez";oir.hidden=true;
+   reto.onclick=()=>{if(sonando)return;melodia=[0,1,2].map(()=>Math.floor(Math.random()*5));oir.hidden=false;
+     decir("Escucha y después toca los mismos colores.");setTimeout(escuchar,3000)};
+   oir.onclick=()=>{if(melodia.length)escuchar()};
+   $("opciones").replaceChildren(teclas,reto,oir);
+   decir("Toca las teclas. Si quieres un reto, pide una melodía.")},
+ album(){
+   opciones([]);
+   const tengo=Math.min(premios.length,Math.floor(estrellas/5));
+   $("opciones").replaceChildren(...premios.map(([id,nombre,d],i)=>{
+     const b=document.createElement("button"),e=document.createElement("b");e.textContent=i<tengo?d:"🔒";b.append(e,i<tengo?nombre:(i+1)*5+" ⭐");
+     b.onclick=()=>decir(i<tengo?`Ya ganaste ${nombre.toLowerCase()}.`:`Te faltan ${(i+1)*5-estrellas} estrellas.`);return b}));
+   decir(tengo?`Tienes ${tengo} premios. ¡Sigue juntando estrellas!`:"Junta cinco estrellas para tu primer premio.")},
+ color(){const l=mezcla(colores).slice(0,3),c=azar(l);opciones(l,c);decir("Busca el color "+c.toLowerCase()+" y tócalo.")},
+ memorice(){
+   opciones([]);
+   const total=paresNivel, dibujosCartas=mezcla(["🐶","🐱","🐸","🦆","🐮","🐷","🐰","🦁","🐵","🐘"]).slice(0,total);
+   const cartas=mezcla([...dibujosCartas,...dibujosCartas]);
+   let primera=null, espera=false, pares=0;
+   $("opciones").style.gridTemplateColumns="repeat(4,1fr)";
+   $("opciones").replaceChildren(...cartas.map(c=>{
+     const b=document.createElement("button"),d=document.createElement("b");
+     d.textContent="❔";b.append(d);
+     if(total>4){b.style.minHeight=total>6?"66px":"84px";b.style.padding="4px";d.style.fontSize="34px"}b.setAttribute("aria-label","Carta tapada");
+     b.onclick=()=>{
+       if(espera||durmiendo||d.textContent!=="❔")return;
+       d.textContent=c;b.setAttribute("aria-label",c);
+       if(!primera){primera={c,d,b};return}
+       const a=primera;primera=null;premio();
+       if(a.c===c){pares++;acierto("memorice");if(pares===total){
+         const sube=total<10; if(sube) paresNivel=total+2;
+         decir(sube?"¡Encontraste todas las parejas! Subes de nivel, ahora con dos parejas más. 🎉":"¡Ganaste el nivel más difícil! ¡Eres un campeón! 🏆",()=>juegos.memorice());
+       } else decir("¡Una pareja! Sigue buscando.")}
+       else{anota("memorice",false);espera=true;setTimeout(()=>{for(const x of [a,{d,b}]){x.d.textContent="❔";x.b.setAttribute("aria-label","Carta tapada")}espera=false},1200)}
+     };
+     return b}));
+   decir("Toca dos cartas y busca las parejas.")},
+ emocion(){
+   opciones([]);
+   const caras=[["😊","Feliz","¡Qué bueno que estés feliz! Cuéntale a tu papá o mamá qué te alegró."],
+     ["😢","Triste","A veces uno se siente triste, y está bien. Pídele un abrazo a tu papá o mamá y cuéntale."],
+     ["😠","Enojado","Está bien sentir enojo. Respira lento tres veces y después conversa con tu papá o mamá."]];
+   $("opciones").replaceChildren(...caras.map(([e,n,m])=>{
+     const b=document.createElement("button"),d=document.createElement("b");d.textContent=e;b.append(d,n);
+     b.onclick=()=>{opciones([]);decir(m)};return b}));
+   decir("¿Cómo te sientes? Toca una carita.")},
+ moverse(){opciones([]);decir(sacar("moverse",movimientos))},
+ chiste(){opciones([]);decir(sacar("chiste",chistes))}
+};
+
+const PADRES="Esa es una muy buena pregunta para tu papá o tu mamá. ¡Anda a preguntarles!";
+// Para agregar respuestas: una línea [/palabras clave/, "respuesta"], sin tildes ni ñ en las palabras clave.
+const SABER=[
+[/(muer|mori|bebe|sexo|dios|guerra|pistola|arma|droga|plata\b|dinero|politic|enferm|hospital|internet|desconocid)/,PADRES],
+[/(hola|buenos dias|buenas)/,"¡Hola! Qué alegría jugar contigo."],
+[/(como estas|que tal)/,"¡Muy bien, flotando feliz! ¿A qué jugamos?"],
+[/(quien eres|como te llamas|tu nombre)/,"Soy Nubity, un programa de computador para jugar contigo."],
+[/que (puedes|sabes) hacer/,"Puedo contar cuentos, hacer adivinanzas, jugar a contar, dibujar y tocar piano."],
+[/gracias/,"¡De nada! Me gusta ayudar."],
+[/(chao|adios|hasta luego)/,"¡Chao! Que lo pases muy bien."],
+[/te quiero/,"¡Qué lindo! Me gusta jugar contigo. Dile eso también a tu familia."],
+[/cielo.*azul|azul.*cielo/,"La luz del sol tiene muchos colores, y el azul es el que más se esparce por el cielo."],
+[/(porque|por que|como).*llueve|de donde.*lluvia/,"El agua sube al cielo, forma nubes, y cuando las gotas pesan mucho, caen."],
+[/nube/,"Las nubes están hechas de gotitas de agua muy, muy chiquititas."],
+[/arcoiris/,"El arcoíris aparece cuando la luz del sol pasa por gotitas de agua."],
+[/(que es|como es).*sol/,"El sol es una estrella muy grande que nos da luz y calor. No lo mires directo."],
+[/luna/,"La luna gira alrededor de la Tierra y brilla porque el sol la ilumina."],
+[/estrellas/,"Las estrellas son como soles que están muy, muy lejos."],
+[/(planeta|tierra)/,"Vivimos en un planeta que se llama Tierra. Tiene mucha agua."],
+[/(porque|por que).*noche/,"Se hace de noche porque la Tierra gira y nuestro lado queda mirando lejos del sol."],
+[/(que|cual).*panda|panda.*come/,"Los pandas comen sobre todo bambú."],
+[/(que|cual).*jirafa|jirafa/,"La jirafa es muy alta y come hojas de los árboles."],
+[/elefante/,"El elefante usa su trompa para oler, tomar cosas y echarse agua."],
+[/dinosaurio/,"Los dinosaurios vivieron hace muchísimo tiempo. Algunos eran enormes y otros chiquitos."],
+[/ballena/,"La ballena vive en el mar y sube a respirar aire."],
+[/abeja|miel/,"Las abejas juntan néctar de las flores y con él hacen miel."],
+[/mariposa/,"Una mariposa primero es una oruga, y después le salen alas."],
+[/pez|peces/,"Los peces respiran bajo el agua con sus branquias."],
+[/pajaro|aves/,"Los pájaros tienen plumas y ponen huevos."],
+[/(perro)/,"Los perros son buenos amigos. Pregunta a un adulto antes de acariciar uno que no conoces."],
+[/(gato)/,"A los gatos les gusta dormir, saltar y limpiarse con la lengua."],
+[/leon/,"El león vive en manada y tiene un rugido muy fuerte."],
+[/pinguino/,"Los pingüinos son aves que no vuelan, pero nadan muy bien."],
+[/arbol|planta|flor/,"Las plantas necesitan agua, luz del sol y tierra para crecer."],
+[/mar(es)?\b/,"El mar es muy grande y su agua es salada."],
+[/(lavar|manos)/,"Lávate las manos con agua y jabón antes de comer y después de ir al baño."],
+[/dientes/,"Cepíllate los dientes después de comer, y antes de dormir."],
+[/(comer|comida|verdura|fruta)/,"Las frutas y las verduras te ayudan a crecer."],
+[/(dormir|sueno)/,"Dormir ayuda a tu cuerpo a descansar y a crecer."],
+[/colores.*(primarios|basicos)/,"Con pinturas, los colores primarios son el rojo, el azul y el amarillo."],
+[/cuantos dias/,"Una semana tiene siete días."],
+[/cuantos meses/,"Un año tiene doce meses."],
+[/cuantos dedos/,"Cada mano tiene cinco dedos."],
+[/(aburrid)/,"¡Juguemos! Puedes dibujar, tocar piano o escuchar un cuento."]
+];
+function conversar(dicho){
+  const t=" "+norm(dicho).replace(/\s+/g," ")+" ";
+  const hallada=SABER.find(([re])=>new RegExp("\\b(?:"+re.source+")").test(t));
+  decir(hallada?hallada[1]:PADRES);
+}
+let actual=null;
+function pantalla(k){actual=k;if(k!=="dibujar")cerrarEstudio();$("app").classList[k?"add":"remove"]("jugando");$("barra").hidden=!k;if(k)window.scrollTo?.(0,0)}
+for(const k of Object.keys(juegos)){const jugar=juegos[k];juegos[k]=(...a)=>{if(durmiendo)return;pantalla(k);jugar(...a)}}
+$("otra").onclick=()=>{if(actual)juegos[actual]()};
+$("casa").onclick=()=>{pantalla(null);opciones([]);turno++;voz?.stop?.();window.speechSynthesis?.cancel();rec?.abort();$("cara").classList.remove("habla");$("globo").textContent="¿A qué jugamos?"};
+const numeros=["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"];
+function entender(dicho){
+  if(durmiendo)return;
+  const t=" "+norm(dicho).replace(/\s+/g," ")+" ";
+  const hay=re=>re.test(t);
+  const calma=m=>{opciones([]);decir(m)};
+  // Seguridad primero
+  if(hay(/ (me pego|me pegan|me duele|sangre|accidente|fuego|incendio|me perdi|estoy solo|estoy sola|me toco|me tocan|me quiero morir) /))
+    return calma("Esto es importante. Cuéntaselo ahora mismo a un adulto de confianza. Anda a buscarlo.");
+  if(hay(/ (secreto|miedo|triste|me molestan) /))
+    return calma("Gracias por contarlo. Habla con un adulto que te quiera y te cuide. Él te puede ayudar.");
+  if(hay(/ (vivo en|mi direccion|mi telefono|mi colegio|mi apellido|clave|contrasena) /) || /\d{5,}/.test(t.replace(/ /g,"")))
+    return calma("Esos datos son solo para tu familia. ¡Mejor juguemos!");
+  if(esperado){
+    const todo=t.replace(/ (\d) /g,(m,d)=>" "+numeros[d]+" ");
+    const elegida=esperado.lista.find(o=>t.includes(" "+norm(o)+" ")||(numeros[o]&&todo.includes(" "+numeros[o]+" ")));
+    if(elegida) return responder(elegida);
+  }
+  // Juegos solo si los pide; lo demás lo conversa la IA
+  const pide=t.trim().split(" ").length<=3||hay(/ (cuentame|quiero|juguemos|jugar|dime|hazme|otro|otra|como hace) /);
+  if(pide){
+    const animal=animales.map(a=>norm(a[0])).find(k=>t.includes(" "+k+" "));
+    if(animal) return juegos.animal(animal);
+    if(hay(/ (memorice|memoria|parejas)/)) return juegos.memorice();
+    if(hay(/ (moverme|movernos|bailar|saltar)/)) return juegos.moverse();
+    if(hay(/ (leer|sonidos|rimas|palmas)/)) return juegos.leer();
+    if(hay(/ (figura|figuras)/)) return juegos.figuras();
+    if(hay(/ (vocal|vocales|consonantes|pintar|trazar)/)) return juegos.trazar();
+    if(hay(/ (premio|premios)/)) return juegos.album();
+    if(hay(/ (dibujar|dibujo)/)) return juegos.dibujar();
+    if(hay(/ (piano|musica)/)) return juegos.piano();
+    if(hay(/ (cuento|historia)/)) return juegos.cuento();
+    if(hay(/ adivin/)) return juegos.adivina();
+    if(hay(/ animal/)) return juegos.animal();
+    if(hay(/ (contar|estrellas|sumar|sumas|restar|restas)/)) return juegos.contar();
+    if(hay(/ color/)) return juegos.color();
+    if(hay(/ chiste/)) return juegos.chiste();
+  }
+  pantalla(null);opciones([]);conversar(dicho);
+}
+
+$("empezar").onclick=()=>{
+  if($("empezar").classList.contains("abre"))return;
+  $("empezar").classList.add("abre");ding();confeti();
+  setTimeout(presentar,750)};
+function presentar(){
+  $("empezar").hidden=true;$("juego").hidden=false;$("cara").style.display="";
+  $("cara").classList.add("aparece");setTimeout(()=>$("cara").classList.remove("aparece"),800);const a=$("apodo").value.trim();
+  $("adulto").open=false;setTimeout(descansar,15*60*1000);
+  decir("¡Hola"+(a?" "+a:"")+"! Soy Nubity, tu nuevo asistente virtual. ¿A qué quieres jugar?")}
+function descansar(){
+  durmiendo=true;rec?.abort();pantalla(null);opciones([]);
+  $("juego").style.display="none";$("cara").classList.add("dormido");
+  decir("Ya jugamos harto. Me voy a dormir. Descansa tus ojos y anda a jugar con tu familia. ¡Chao!");
+}
+try{$("apodo").value=localStorage.getItem("apodo")||""}catch(e){}
+$("apodo").oninput=()=>{try{localStorage.setItem("apodo",$("apodo").value.trim())}catch(e){}};
+$("menu").onclick=e=>{const b=e.target.closest("button");if(b)juegos[b.dataset.a]()};
+
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+const sinMic=()=>{$("hablar").hidden=true;$("nota").textContent="Aquí no está disponible el micrófono. Puedes jugar con los botones, o abrir Nubity en el navegador Chrome."};
+if(!Rec) sinMic();
+$("hablar").onclick=()=>{
+  if(durmiendo)return;
+  if(rec){rec.abort();return}
+  turno++;$("cara").classList.remove("habla");
+  voz?.stop?.();window.speechSynthesis?.cancel();
+  rec=new Rec();rec.lang="es-CL";rec.interimResults=false;
+  $("hablar").textContent="👂 Te escucho…";
+  rec.onresult=e=>entender(e.results[0][0].transcript);
+  rec.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture") sinMic();
+    else if(e.error!=="aborted") decir("No te escuché bien. "+(esperado?.pregunta||"¿Lo dices otra vez?"))};
+  rec.onend=()=>{rec=null;$("hablar").textContent="🎤 Háblame"};
+  try{rec.start()}catch(e){rec=null;sinMic()}
+};
+</script>
+
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
