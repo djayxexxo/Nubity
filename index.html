@@ -697,7 +697,7 @@ television|tele|celular|pantalla=Las pantallas entretienen, pero también es bue
 musica|cancion|instrumento=Con instrumentos como el piano, la guitarra o el tambor se hace música.
 `.trim().split("\n").map(l=>{const i=l.indexOf("=");return [new RegExp("\\b(?:"+l.slice(0,i)+")(?:s|es)?\\b","g"),l.slice(i+1)]});
 // El cuerpo se conversa con los papás.
-const CUERPO=/ (cuerpo|corazon|pulmon|cerebro|hueso|esqueleto|musculo|estomago|guata|ombligo|sangre|ojo|oreja|oido|nariz|lengua|piel|pelo|una|dedo|sentido)(s|es)? /;
+const CUERPO=/ (cuerpo|corazon|pulmon|cerebro|hueso|esqueleto|musculo|estomago|guata|ombligo|sangre|ojo|oreja|oido|nariz|lengua|piel|pelo|dedo|sentido)(s|es)? | (la|las|mi|mis|tu|tus|su|sus) unas? /;
 function responderSolo(dicho){
   const t=" "+norm(dicho).replace(/\s+/g," ").trim()+" ";
   if(DELICADO.test(t)||CUERPO.test(t)) return PADRES;
@@ -720,6 +720,11 @@ function recomendar(){
   $("opciones").replaceChildren(...tres.map(([k,d,n])=>{const b=document.createElement("button"),e=document.createElement("b");e.textContent=d;b.append(e,n);b.onclick=()=>juegos[k]();return b}));
   decir(`Podemos jugar a muchas cosas. Te recomiendo ${tres[0][2]}, ${tres[1][2]} o ${tres[2][2]}. Toca el que te guste.`);
 }
+const ORDENES=[
+["memorice",/ (memorice|memoria|parejas|cartas) /],["adivina",/ adivin/],["chiste",/ chistes? /],["trazar",/ (letras?|vocal(es)?|consonantes?|trazar) /],
+["leer",/ (sonidos|rimas?|palmas|leer) /],["piano",/ (piano|musica) /],["dibujar",/ (dibuj\w*|pizarra|pintar) /],["figuras",/ figuras? /],
+["intruso",/ (no va|intruso) /],["emocion",/ (emocion(es)?|caritas) /],["moverse",/ (moverme|movernos|moverse|bailar|saltar|ejercicios?) /],["album",/ (premios?|album) /],
+["contar",/ (contar|sumar|sumas|restar|restas|estrellas|numeros) /],["color",/ (color|colores) /],["animal",/ (animal|animales) /],["cuento",/ (cuento|cuentos|historia|cuentame un cuento) /]];
 function entender(dicho){
   if(durmiendo)return;
   const t=" "+norm(dicho).replace(/\s+/g," ")+" ";
@@ -737,6 +742,12 @@ function entender(dicho){
     const elegida=esperado.lista.find(o=>t.includes(" "+norm(o)+" ")||(numeros[o]&&todo.includes(" "+numeros[o]+" ")));
     if(elegida) return responder(elegida);
   }
+  // Pedir un juego por voz lo abre de inmediato
+  const pedido=ORDENES.find(([,re])=>re.test(t));
+  const esOrden=/ (quiero|quisiera|queremos|vamos|juguemos|jugar|juguemos|abre|abrir|pon|ponme|muestrame|llevame|dame|hazme|cuentame|dime|toquemos|tocar|dibujemos|hagamos|puedo|podemos|otro|otra) /.test(t)||t.trim().split(" ").length<=4;
+  if(/ cual no va /.test(t)) return juegos.intruso();
+  if(pedido&&esOrden&&!/^ (que|por que|porque|como|donde|cuando|cuanto|cual|para que|quien) /.test(t)) return juegos[pedido[0]]();
+  if(/ (volver|inicio|salir|menu) /.test(t)&&t.trim().split(" ").length<=4) return $("casa").click();
   if(hay(/ (a que (podemos |puedo |vamos a |quieres )?(jugar|jugamos)|que (juegos?|podemos jugar|puedo jugar|podemos hacer|hay para jugar)|recomienda|recomiendame|aburrido|aburrida|cuales juegos) /)) return recomendar();
   // Juegos solo si los pide; lo demás lo conversa la IA
   const esPregunta=/^ (que|por que|porque|como(?! hace)|donde|cuando|cuantos?|cuantas?|cual|para que|quien) /.test(t);
