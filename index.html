@@ -30,6 +30,7 @@ button:focus-visible{outline:4px solid var(--azul)}
 .rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .rejilla b{display:block;font-size:28px}
 #menu{gap:8px}
+#menu button.rec,#opciones button.rec{background:#ff9f43;box-shadow:0 4px 0 #c96f12;outline:3px solid #fff;outline-offset:-5px}
 #menu button{font-size:13px;padding:6px 4px;border-radius:14px}
 #menu b{font-size:19px}
 #opciones button{min-height:84px;font-size:16px}
@@ -178,7 +179,7 @@ function decir(texto,despues){
   else local(limpio,fin);
 }
 const tonos={Rojo:"#e53935",Azul:"#1e6fe0",Verde:"#2eaa4a",Amarillo:"#ffd600",Morado:"#8e3fc4",Naranjo:"#fb8c00"};
-function opciones(lista,correcta,mensaje,fotos){
+function opciones(lista,correcta,mensaje,fotos){sinDestacar();
   $("opciones").style.gridTemplateColumns="";
   $("opciones").replaceChildren(...lista.map(o=>{
     const b=document.createElement("button");b.onclick=()=>responder(o);
@@ -707,7 +708,8 @@ function responderSolo(dicho){
 }
 function conversar(dicho){decir(responderSolo(dicho))}
 let actual=null;
-function pantalla(k){actual=k;if(k!=="dibujar")cerrarEstudio();$("app").classList[k?"add":"remove"]("jugando");$("barra").hidden=!k;if(k)window.scrollTo?.(0,0)}
+function sinDestacar(){document.querySelectorAll("#menu .rec").forEach(b=>b.classList.remove("rec"))}
+function pantalla(k){sinDestacar();actual=k;if(k!=="dibujar")cerrarEstudio();$("app").classList[k?"add":"remove"]("jugando");$("barra").hidden=!k;if(k)window.scrollTo?.(0,0)}
 for(const k of Object.keys(juegos)){const jugar=juegos[k];juegos[k]=(...a)=>{if(durmiendo)return;pantalla(k);jugar(...a)}}
 $("otra").onclick=()=>{if(actual)juegos[actual]()};
 $("casa").onclick=()=>{pantalla(null);opciones([]);turno++;voz?.stop?.();window.speechSynthesis?.cancel();rec?.abort();$("cara").classList.remove("habla");$("globo").textContent="¿A qué jugamos?"};
@@ -717,7 +719,8 @@ const RECOMENDADOS=[["cuento","📖","Cuentos"],["adivina","❓","Adivinanzas"],
 function recomendar(){
   pantalla(null);opciones([]);
   const tres=mezcla(RECOMENDADOS).slice(0,3);
-  $("opciones").replaceChildren(...tres.map(([k,d,n])=>{const b=document.createElement("button"),e=document.createElement("b");e.textContent=d;b.append(e,n);b.onclick=()=>juegos[k]();return b}));
+  $("opciones").replaceChildren(...tres.map(([k,d,n])=>{const b=document.createElement("button"),e=document.createElement("b");e.textContent=d;b.append(e,n);b.onclick=()=>juegos[k]();b.className="rec";return b}));
+  tres.forEach(([k])=>document.querySelector(`#menu [data-a="${k}"]`).classList.add("rec"));
   decir(`Podemos jugar a muchas cosas. Te recomiendo ${tres[0][2]}, ${tres[1][2]} o ${tres[2][2]}. Toca el que te guste.`);
 }
 const ORDENES=[
