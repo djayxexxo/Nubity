@@ -471,7 +471,7 @@ const juegos={
 };
 
 const PADRES="Esa es una muy buena pregunta para tu papá o tu mamá. ¡Anda a preguntarles!";
-const NOSE="Eso todavía no lo sé. Pregúntale a tu papá o mamá, o pregúntame por animales, planetas o el cuerpo.";
+const NOSE="Eso todavía no lo sé. Pregúntale a tu papá o mamá, o pregúntame por animales, planetas o la naturaleza.";
 // Temas que siempre van a los papás.
 const DELICADO=/ (muer|muri|mori|matar|bebe|embaraz|sexo|dios|guerra|pistola|armas? |droga|alcohol|cigarr|plata |dinero|politic|presidente|enfermo|enferma |enfermedad|cancer|hospital|internet|desconocid)/;
 // Para agregar respuestas: una línea  palabras|otras palabras=respuesta  (claves sin tildes ni ñ).
@@ -614,23 +614,7 @@ verano=El verano es la época con más calor.
 otono=En otoño muchas hojas cambian de color y caen.
 invierno=El invierno es la época más fría.
 estaciones=Son cuatro: verano, otoño, invierno y primavera.
-cuerpo=Tu cuerpo tiene cabeza, tronco, brazos y piernas.
-corazon=El corazón bombea la sangre por todo tu cuerpo.
-pulmones|respiramos=Con los pulmones respiramos el aire.
-cerebro=El cerebro te ayuda a pensar, moverte y recordar.
-hueso|esqueleto=Los huesos sostienen tu cuerpo. La leche ayuda a que estén fuertes.
-musculo=Los músculos te ayudan a moverte.
-estomago|guata=El estómago ayuda a digerir la comida.
-ojo|vemos=Con los ojos vemos los colores y las formas.
-oreja|oido|escuchamos=Con los oídos escuchamos los sonidos.
-nariz|olemos=Con la nariz olemos y respiramos.
-lengua|saboreamos=Con la lengua sentimos los sabores.
-piel=La piel cubre tu cuerpo y lo protege.
-pelo=El pelo crece poquito a poco.
 diente=Cepíllate los dientes después de comer y antes de dormir.
-unas=Las uñas protegen la punta de tus dedos.
-cuantos dedos=Cada mano tiene cinco dedos. Entre las dos son diez.
-cinco sentidos|los sentidos=Los cinco sentidos son vista, oído, olfato, gusto y tacto.
 lavar|manos|jabon=Lávate las manos con agua y jabón antes de comer y después del baño.
 banarse|bano|ducha=Bañarte mantiene tu cuerpo limpio.
 dormir|sueno=Dormir ayuda a tu cuerpo a descansar y a crecer.
@@ -712,9 +696,11 @@ electricidad|enchufe=La electricidad puede hacer daño. Nunca toques los enchufe
 television|tele|celular|pantalla=Las pantallas entretienen, pero también es bueno descansar y jugar fuera.
 musica|cancion|instrumento=Con instrumentos como el piano, la guitarra o el tambor se hace música.
 `.trim().split("\n").map(l=>{const i=l.indexOf("=");return [new RegExp("\\b(?:"+l.slice(0,i)+")(?:s|es)?\\b","g"),l.slice(i+1)]});
+// El cuerpo se conversa con los papás.
+const CUERPO=/ (cuerpo|corazon|pulmon|cerebro|hueso|esqueleto|musculo|estomago|guata|ombligo|sangre|ojo|oreja|oido|nariz|lengua|piel|pelo|una|dedo|sentido)(s|es)? /;
 function responderSolo(dicho){
   const t=" "+norm(dicho).replace(/\s+/g," ").trim()+" ";
-  if(DELICADO.test(t)) return PADRES;
+  if(DELICADO.test(t)||CUERPO.test(t)) return PADRES;
   let mejor=null, largo=0;
   for(const [re,r] of SABER) for(const m of t.match(re)||[]) if(m.length>largo){largo=m.length;mejor=r}
   return mejor||NOSE;
@@ -726,6 +712,14 @@ for(const k of Object.keys(juegos)){const jugar=juegos[k];juegos[k]=(...a)=>{if(
 $("otra").onclick=()=>{if(actual)juegos[actual]()};
 $("casa").onclick=()=>{pantalla(null);opciones([]);turno++;voz?.stop?.();window.speechSynthesis?.cancel();rec?.abort();$("cara").classList.remove("habla");$("globo").textContent="¿A qué jugamos?"};
 const numeros=["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"];
+const RECOMENDADOS=[["cuento","📖","Cuentos"],["adivina","❓","Adivinanzas"],["animal","🐮","Animales"],["contar","⭐","Contar"],["color","🎨","Colores"],["chiste","😄","Chistes"],["memorice","🃏","Memorice"],
+["emocion","💛","Emociones"],["moverse","🤸","A moverse"],["leer","🔤","Sonidos"],["figuras","🔷","Figuras"],["trazar","✍️","Letras"],["intruso","🧩","¿Cuál no va?"],["dibujar","🖍️","Dibujar"],["piano","🎹","Piano"]];
+function recomendar(){
+  pantalla(null);opciones([]);
+  const tres=mezcla(RECOMENDADOS).slice(0,3);
+  $("opciones").replaceChildren(...tres.map(([k,d,n])=>{const b=document.createElement("button"),e=document.createElement("b");e.textContent=d;b.append(e,n);b.onclick=()=>juegos[k]();return b}));
+  decir(`Podemos jugar a muchas cosas. Te recomiendo ${tres[0][2]}, ${tres[1][2]} o ${tres[2][2]}. Toca el que te guste.`);
+}
 function entender(dicho){
   if(durmiendo)return;
   const t=" "+norm(dicho).replace(/\s+/g," ")+" ";
@@ -743,6 +737,7 @@ function entender(dicho){
     const elegida=esperado.lista.find(o=>t.includes(" "+norm(o)+" ")||(numeros[o]&&todo.includes(" "+numeros[o]+" ")));
     if(elegida) return responder(elegida);
   }
+  if(hay(/ (a que (podemos |puedo |vamos a |quieres )?(jugar|jugamos)|que (juegos?|podemos jugar|puedo jugar|podemos hacer|hay para jugar)|recomienda|recomiendame|aburrido|aburrida|cuales juegos) /)) return recomendar();
   // Juegos solo si los pide; lo demás lo conversa la IA
   const esPregunta=/^ (que|por que|porque|como(?! hace)|donde|cuando|cuantos?|cuantas?|cual|para que|quien) /.test(t);
   const pide=!esPregunta&&t.trim().split(" ").length<=3||!esPregunta&&hay(/ (cuentame|quiero|juguemos|jugar|dime|hazme|otro|otra|como hace) /);
